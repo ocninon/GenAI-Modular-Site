@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenAI Knowledge System Blueprint</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- 
+    Color Palette: Brilliant Blues (#00A1E4, #0077C0, #005082, #F2F2F2, #333333)
+    Narrative Plan: 1. Intro (Synthesized System), 2. Core Principles (Interactive), 3. Tech Architecture (Interactive), 4. Tech Stack (Interactive), 5. Relational DB (Interactive), 6. Vector DB (Interactive), 7. Celery (Interactive), 8. RAG Loop (Interactive), 9. Hybrid Search (Interactive), 10. Data Model (ERD), 11. Plugin System (Flowchart), 12. Profile Config (Bar Chart), 13. Theming (Donut Chart), 14. RAG Pipeline (Flowchart), 15. Conclusion.
+    Visualization Choices:
+    - Tech Arch: Goal=Organize, Vis=Interactive HTML/CSS Cards, Lib=None (NO SVG/Mermaid).
+    - Tech Stack: Goal=Organize, Vis=Interactive HTML/CSS Cards, Lib=None (NO SVG/Mermaid).
+    - Relational DB: Goal=Organize, Vis=Interactive HTML/CSS Cards, Lib=None (NO SVG/Mermaid).
+    - Vector DB: Goal=Organize, Vis=Interactive HTML/CSS Cards, Lib=None (NO SVG/Mermaid).
+    - Celery: Goal=Organize, Vis=Interactive HTML/CSS Cards, Lib=None (NO SVG/Mermaid).
+    - RAG Loop: Goal=Organize, Vis=Interactive HTML/CSS Cards, Lib=None (NO SVG/Mermaid).
+    - Hybrid Search: Goal=Organize, Vis=Interactive HTML/CSS Cards, Lib=None (NO SVG/Mermaid).
+    - Data Model: Goal=Organize, Vis=HTML/CSS ERD, Lib=None (NO SVG/Mermaid).
+    - Plugin System: Goal=Organize, Vis=HTML/CSS Flowchart, Lib=None (NO SVG/Mermaid).
+    - Profile Config: Goal=Compare, Vis=Bar Chart, Lib=Chart.js (Canvas).
+    - Theming: Goal=Inform, Vis=Donut Chart, Lib=Chart.js (Canvas).
+    - RAG Pipeline: Goal=Organize, Vis=HTML/CSS Flowchart, Lib=None (NO SVG/Mermaid).
+    CRITICAL CONFIRMATION: NO SVG graphics and NO Mermaid JS were used in this document. All charts are rendered via Chart.js (Canvas) and all diagrams are built with structured HTML and Tailwind CSS.
+    -->
+
+    <style>
+        :root {
+            --color-primary: #00A1E4;
+            --color-secondary: #0077C0;
+            --color-dark: #005082;
+            --color-light: #F2F2F2;
+            --color-text: #333333;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-light);
+            color: var(--color-text);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .flow-box {
+            @apply bg-white p-4 rounded-lg shadow-md border-2 border-transparent transition-all duration-300;
+            border-color: var(--color-primary);
+        }
+        .flow-box h3 {
+            @apply text-lg font-semibold;
+            color: var(--color-dark);
+        }
+        .flow-box p {
+            @apply text-sm;
+        }
+        .flow-arrow {
+            @apply relative flex items-center justify-center;
+            min-height: 50px;
+        }
+        .flow-arrow::after {
+            content: '▼';
+            @apply text-2xl font-bold;
+            color: var(--color-secondary);
+        }
+        .flow-arrow-right {
+            @apply relative flex items-center justify-center;
+            min-width: 50px;
+        }
+        .flow-arrow-right::after {
+            content: '►';
+            @apply text-2xl font-bold;
+            color: var(--color-secondary);
+        }
+        .erd-table {
+            @apply bg-white rounded-lg shadow-lg overflow-hidden border-2;
+            border-color: var(--color-secondary);
+            min-width: 250px;
+        }
+        .erd-header {
+            @apply p-3 font-bold text-white text-lg;
+            background-color: var(--color-secondary);
+        }
+        .erd-field {
+            @apply p-3 border-t border-gray-200 text-sm;
+        }
+        .erd-field span {
+            @apply font-mono bg-gray-100 p-1 rounded text-xs;
+            color: var(--color-dark);
+        }
+        .erd-connector {
+            @apply relative flex-1 items-center justify-center hidden md:flex;
+            min-width: 50px;
+            min-height: 50px;
+        }
+        .erd-connector::after {
+            content: '';
+            @apply absolute h-1 w-full;
+            background-color: var(--color-secondary);
+        }
+        
+        .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+        .collapsible-content.is-open {
+            max-height: 1200px; 
+            transition: max-height 0.5s ease-in;
+        }
+        .collapsible-toggle .icon-toggle {
+            display: inline-block;
+            transition: transform 0.3s ease;
+            font-size: 1.5rem;
+            font-weight: bold;
+            line-height: 1;
+        }
+        .collapsible-toggle.is-open .icon-toggle {
+            transform: rotate(45deg);
+        }
+        pre {
+            background-color: #2d3748; /* bg-gray-800 */
+            color: #f7fafc; /* text-gray-100 */
+            padding: 1rem; /* p-4 */
+            border-radius: 0.5rem; /* rounded-lg */
+            overflow-x: auto; /* for horizontal scrolling */
+            font-family: 'Consolas', 'Monaco', 'monospace';
+            font-size: 0.875rem; /* text-sm */
+        }
+        pre code {
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <header class="bg-white shadow-md">
+        <div class="container mx-auto px-6 py-8 text-center">
+            <h1 class="text-4xl font-bold" style="color: var(--color-dark);">The Blueprint: A Local-First, Modular GenAI Knowledge System</h1>
+            <p class="text-xl mt-2" style="color: var(--color-secondary);">Synthesizing a portable RAG workspace with a dynamic, plugin-driven architecture.</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <section class="bg-white rounded-lg shadow-md p-6 lg:col-span-3">
+                <h2 class="text-2xl font-semibold mb-4 text-center" style="color: var(--color-dark);">Core Principles</h2>
+                <p class="text-center mb-6 max-w-3xl mx-auto">This system is built on five key principles, integrating concepts from modern RAG architectures, modular frameworks, and dynamic UI design. Click each principle to expand for details.</p>
+                
+                <div class="space-y-4 max-w-4xl mx-auto">
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="content-1">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">🏠</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Local-First & Portable</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">All data and models run on-device; the entire system is a single portable folder.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="content-1" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14">
+                                <h4 class="font-semibold text-lg mb-2" style="color: var(--color-dark);">Expanded Description:</h4>
+                                <p class="text-sm text-gray-800 mb-2">This principle guarantees privacy, offline capability, and ultimate portability. "Local-First" means the application runs entirely on the user's machine, from the web server (FastAPI) to the AI models (Ollama/LM Studio). No data ever needs to leave the device.</p>
+                                <p class="text-sm text-gray-800">"Portability" extends this by storing all application data—including the relational database (SQLite) and the vector database (LanceDB)—inside a single project folder. This allows a user to zip the entire workspace, move it to another machine (e.g., via a USB drive), and resume work instantly, with zero re-installation or configuration required.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="content-2">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">💻</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Resource-Aware</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">Explicitly designed to run efficiently on common hardware, like a 16GB M2 Mac.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="content-2" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14">
+                                <h4 class="font-semibold text-lg mb-2" style="color: var(--color-dark);">Expanded Description:</h4>
+                                <p class="text-sm text-gray-800 mb-2">The system is architected to avoid excessive resource consumption, with a primary target of running comfortably on a 16GB MacBook Pro M2. This is not an accident; it's a core design constraint.</p>
+                                <p class="text-sm text-gray-800">This efficiency is achieved through several decisions:
+                                    <ul class="list-disc list-inside text-sm pl-4 mt-2 space-y-1">
+                                        <li><strong>Lightweight Stack:</strong> Using FastAPI (Python), SQLite, and LanceDB, which have minimal memory overhead compared to heavier enterprise frameworks or databases.</li>
+                                        <li><strong>Local Model Integration:</strong> Natively supporting efficient runtimes like Ollama, which are designed for consumer hardware.</li>
+                                        <li><strong>Profile-Driven Control:</strong> Allowing the user to select "Profiles" that define resource usage. A "Light" profile might use a smaller 3B parameter model and limit background tasks, while a "Max" profile on a 64GB workstation could use a 70B model and run more tasks in parallel.</li>
+                                    </ul>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="content-3">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">🧩</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Modular & Extensible</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">A robust plugin system allows new features to be added without modifying core code.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="content-3" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14">
+                                <h4 class="font-semibold text-lg mb-2" style="color: var(--color-dark);">Expanded Description:</h4>
+                                <p class="text-sm text-gray-800 mb-2">Based on the UMI framework's design, the system is not a monolith. Its functionality can be expanded via a secure plugin architecture. This allows third-party developers or power users to add new data loaders (e.g., for Notion or Slack), new UI components, or new backend logic.</p>
+                                <p class="text-sm text-gray-800">The workflow is:
+                                    <ol class="list-decimal list-inside text-sm pl-4 mt-2 space-y-1">
+                                        <li>A <strong>Plugin Loader (F7)</strong> discovers plugins (F2) by reading their <strong>manifest.json (F1)</strong> file.</li>
+                                        <li>The plugin's code is loaded into a <strong>Security Sandbox (F6)</strong> to protect the core system.</li>
+                                        <li>The plugin registers its capabilities with the <strong>Hook Service (F3)</strong> (e.g., "add a new button to the toolbar") and listens for system messages on the <strong>Event Bus (F4)</strong> (e.g., "a file has finished processing").</li>
+                                    </ol>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="content-4">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">🔧</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Profile-Driven</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">System behavior is controlled by versioned configuration files, not hard-coded logic.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="content-4" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14">
+                                <h4 class="font-semibold text-lg mb-2" style="color: var(--color-dark);">Expanded Description:</h4>
+                                <p class="text-sm text-gray-800 mb-2">This principle separates configuration *from* code. Instead of hard-coding values, the system's logic is directed by a "Profile" that the user selects. These profiles are versioned, human-readable configuration files (e.g., TOML or JSON) that define all key behaviors.</p>
+                                <p class="text-sm text-gray-800">This allows for powerful customization and links directly to the "Resource-Aware" principle. For example, a profile defines:
+                                    <ul class="list-disc list-inside text-sm pl-4 mt-2 space-y-1">
+                                        <li><strong>AI Model:</strong> Which local LLM to use for chat (e.g., `model: "gemma:2b"`).</li>
+                                        <li><strong>Embedding Model:</strong> Which model to use for vectorizing documents.</li>
+                                        <li><strong>Ingestion Pipeline:</strong> The chunking strategy (e.g., `chunk_size: 512`, `chunk_overlap: 50`).</li>
+                                        <li><strong>Resource Limits:</strong> Maximum concurrent background tasks (e.g., `max_tasks: 2`).</li>
+                                    </ul>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="content-5">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">🎨</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Dynamic & Themeable</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">A modular CSS architecture allows for instant, system-wide theme switching.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="content-5" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14">
+                                <h4 class="font-semibold text-lg mb-2" style="color: var(--color-dark);">Expanded Description:</h4>
+                                <p class="text-sm text-gray-800 mb-2">Drawing from the Theming Guide, the entire frontend is built on a modular and theme-aware CSS architecture, even without a heavy framework. This ensures a consistent, accessible, and customizable user experience.</p>
+                                <p class="text-sm text-gray-800">The structure is:
+                                    <ul class="list-disc list-inside text-sm pl-4 mt-2 space-y-1">
+                                        <li><strong>style_01.css (Tokens):</strong> Defines all base design tokens (colors, fonts, spacing) as CSS variables (e.g., `var(--color-primary)`).</li>
+                                        <li><strong>style_02.css (Layout):</strong> Defines the structural layout of the app (sidebar, header, content grid) using the tokens.</li>
+                                        <li><strong>style_03.css (Themes):</strong> Provides theme-specific overrides. For example, it defines the values for all tokens under `[data-theme="light"]` and different values for `[data-theme="dark"]`.</li>
+                                    </ul>
+                                <p class="text-sm text-gray-800 mt-2">A single JavaScript function (e.g., `script_01.js`) toggles the `data-theme` attribute on the `<html>` element, instantly changing all CSS variables and re-theming the entire application without a page reload.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <section class="bg-white rounded-lg shadow-md p-6 lg:col-span-3">
+                <h2 class="text-2xl font-semibold mb-4 text-center" style="color: var(--color-dark);">High-Level Component & Process Diagram</h2>
+                <p class="text-center mb-6 max-w-3xl mx-auto">The architecture is composed of five primary layers, which orchestrate two critical, high-level data flows. Click each item to expand.</p>
+                
+                <div class="flex flex-col lg:flex-row gap-6 max-w-6xl mx-auto">
+                    
+                    <div class="flex-1">
+                        <h3 class="text-xl font-semibold mb-4 text-center" style="color: var(--color-secondary);">Core Components</h3>
+                        <div class="space-y-4">
+                            
+                            <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                                <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="component-1">
+                                    <h4 class="text-lg font-semibold" style="color: var(--color-dark);">1. Frontend UI Layer</h4>
+                                    <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                                </div>
+                                <div id="component-1" class="collapsible-content px-4 pb-4">
+                                    <div class="pt-4 border-t border-gray-200 space-y-3 text-sm text-gray-800">
+                                        <p>This is the user-facing web application built with <strong>React/Next.js</strong>. It provides all interactive elements, including the chat console, the document upload/ingestion dashboard, and administrative panels for system configuration and profile management.</p>
+                                        <p>It is styled using the modular architecture from the Theming Guide:</p>
+                                        <ul class="list-disc list-inside pl-4 space-y-1">
+                                            <li><strong>style_01.css (Tokens):</strong> Defines all base CSS variables (e.g., `var(--color-primary)`).</li>
+                                            <li><strong>style_02.css (Layout):</strong> Defines the core app shell (sidebar, header, etc.).</li>
+                                            <li><strong>style_03.css (Themes):</strong> Defines the color values for `[data-theme="light"]` and `[data-theme="dark"]`.</li>
+                                            <li><strong>script_01.js:</strong> The simple script that toggles the `data-theme` attribute on the `<html>` element to enable instant light/dark mode switching.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                                <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="component-2">
+                                    <h4 class="text-lg font-semibold" style="color: var(--color-dark);">2. Backend API Layer</h4>
+                                    <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                                </div>
+                                <div id="component-2" class="collapsible-content px-4 pb-4">
+                                    <div class="pt-4 border-t border-gray-200 space-y-3 text-sm text-gray-800">
+                                        <p>The synchronous API server (<strong>FastAPI + Uvicorn</strong>) acts as the central "controller" for the entire system. It handles all immediate, fast user requests from the frontend.</p>
+                                        <p>Its core responsibilities are orchestration, not heavy lifting:</p>
+                                        <ul class="list-disc list-inside pl-4 space-y-1">
+                                            <li>Handling all API requests (e.g., user queries, file uploads, requests for data).</li>
+                                            <li>Managing the "Profile" system, telling the app which models and settings to use.</li>
+                                            <li>Enqueuing tasks for the Background Task System (Celery) rather than performing heavy work itself.</li>
+                                            <li>Performing the "Retrieve" and "Augment" steps of the RAG flow, which are fast database lookups.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                                <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="component-3">
+                                    <h4 class="text-lg font-semibold" style="color: var(--color-dark);">3. Background Task System</h4>
+                                    <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                                </div>
+                                <div id="component-3" class="collapsible-content px-4 pb-4">
+                                    <div class="pt-4 border-t border-gray-200 space-y-3 text-sm text-gray-800">
+                                        <p>An asynchronous, persistent queue and worker system (<strong>Celery</strong>) that is completely isolated from the API layer. Its entire purpose is to handle long, slow, and resource-intensive processes without blocking the API or making the UI feel slow.</p>
+                                        <p>This is critical for "task robustness." If the API server was to handle a 5-minute file ingestion, the user's request would time out. Instead, the API server enqueues a task (10ms) and the Celery worker performs the 5-minute job in the background, updating the database when complete.</p>
+                                        <p>It handles:
+                                        <ul class="list-disc list-inside pl-4 space-y-1">
+                                            <li>File parsing, chunking, and processing.</li>
+                                            <li>Generating embeddings (which involves I/O-heavy calls to the LLM runtime).</li>
+                                            <li>Data deletion and re-indexing.</li>
+                                        </ul>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                                <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="component-4">
+                                    <h4 class="text-lg font-semibold" style="color: var(--color-dark);">4. Local LLM Runtimes</h4>
+                                    <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                                </div>
+                                <div id="component-4" class="collapsible-content px-4 pb-4">
+                                    <div class="pt-4 border-t border-gray-200 space-y-3 text-sm text-gray-800">
+                                        <p>These are external, user-managed processes like <strong>Ollama</strong> or <strong>LM Studio</strong> that must be running locally. The system does not bundle the models; it communicates with these runtimes over HTTP via an OpenAI-compatible API.</p>
+                                        <p>This "provider abstraction" is key to the "Resource-Aware" principle. The user can choose to run a small, fast 3-billion parameter model on a 16GB M2 Mac, or a massive 70-billion parameter model on a 64GB workstation, all without changing the application's code. The selected model is simply defined in the active "Profile" configuration.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                                <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="component-5">
+                                    <h4 class="text-lg font-semibold" style="color: var(--color-dark);">5. Portable Data Layer</h4>
+                                    <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                                </div>
+                                <div id="component-5" class="collapsible-content px-4 pb-4">
+                                    <div class="pt-4 border-t border-gray-200 space-y-3 text-sm text-gray-800">
+                                        <p>This is the core of the "Local-First & Portable" principle. A single <strong>/data/</strong> directory inside the project folder contains all persistent state, allowing the entire application to be zipped and moved.</p>
+                                        <p>This directory is comprised of three parts:</p>
+                                        <ul class="list-disc list-inside pl-4 space-y-1">
+                                            <li><strong>app.db (SQLite):</strong> A single file containing all relational metadata. It stores the tables defined in the UMI schema (e.g., `PROJECTS`, `DOCUMENTS`, `DOCUMENT_CHUNKS`) to track file status, text content, and relationships.</li>
+                                            <li><strong>lancedb/ (LanceDB):</strong> A directory containing the embedded vector database. This is where the actual numeric vectors (embeddings) for each document chunk are stored and indexed for fast similarity search.</li>
+                                            <li><strong>uploads/ (Files):</strong> The original, raw files (e.g., `.pdf`, `.md`, `.txt`) uploaded by the user, preserved in their original format.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    
+                    <div class="flex-1">
+                        <h3 class="text-xl font-semibold mb-4 text-center" style="color: var(--color-secondary);">Primary Data Flows</h3>
+                        <div class="space-y-4">
+
+                            <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                                <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="flow-1">
+                                    <h4 class="text-lg font-semibold" style="color: var(--color-dark);">Ingestion Flow</h4>
+                                    <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                                </div>
+                                <div id="flow-1" class="collapsible-content px-4 pb-4">
+                                    <div class="pt-4 border-t border-gray-200 space-y-3 text-sm text-gray-800">
+                                        <p>This flow moves data from a user upload into the searchable knowledge base. It's designed for robustness using the task queue.</p>
+                                        <ol class="list-decimal list-inside pl-4 space-y-2">
+                                            <li><strong>API (10ms):</strong> A user uploads a file. The FastAPI API saves the file to `/data/uploads/`, creates a `DOCUMENTS` record in SQLite with `status: "PENDING"`, and immediately returns "Success" to the UI.</li>
+                                            <li><strong>API -> Celery:</strong> The API enqueues a background task: `process_document(document_id)`.</li>
+                                            <li><strong>Celery (Seconds to Minutes):</strong> A Celery worker picks up the task. It reads the file, parses it, performs OCR if needed, and splits it into chunks, saving these as `DOCUMENT_CHUNKS` in SQLite.</li>
+                                            <li><strong>Celery -> LLM:</strong> For each chunk, the Celery worker calls the Local LLM Runtime to get its embedding (vector).</li>
+                                            <li><strong>Celery -> Data:</strong> The worker saves the new vector to the LanceDB vector database and links it to the chunk in SQLite.</li>
+                                            <li><strong>Celery -> Data:</strong> Once all chunks are processed, the worker updates the main `DOCUMENTS` record's status to `status: "COMPLETED"`.</li>
+                                        </ol>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                                <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="flow-2">
+                                    <h4 class="text-lg font-semibold" style="color: var(--color-dark);">RAG Flow</h4>
+                                    <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                                </div>
+                                <div id="flow-2" class="collapsible-content px-4 pb-4">
+                                    <div class="pt-4 border-t border-gray-200 space-y-3 text-sm text-gray-800">
+                                        <p>This is the main "chat" flow, which retrieves context to answer a user's question. This entire flow is handled synchronously by the FastAPI API to be fast and responsive.</p>
+                                        <ol class="list-decimal list-inside pl-4 space-y-2">
+                                            <li><strong>UI -> API:</strong> User sends a query (e.g., "What is the UMI framework?").</li>
+                                            <li><strong>API -> LLM:</strong> The API sends the user's query text to the Local LLM Runtime to get its embedding (a query vector).</li>
+                                            <li><strong>API -> Data:</strong> The API uses this query vector to search LanceDB and find the Top-K (e.g., 5) most similar document chunks.</li>
+                                            <li><strong>API -> Data:</strong> The API retrieves the full text for those 5 chunks from the SQLite `DOCUMENT_CHUNKS` table.</li>
+                                            <li><strong>API (Augment):</strong> The API constructs a new, large prompt: "Context: [text from chunk 1... chunk 5]. Based on this context, answer the user's question: What is the UMI framework?".</li>
+                                            <li><strong>API -> LLM:</strong> This new "augmented prompt" is sent to the Local LLM Runtime's *generation* endpoint.</li>
+                                            <li><strong>API -> UI (Stream):</strong> The LLM generates the answer, and the API streams the response token-by-token back to the UI, so the answer appears live.</li>
+                                        </ol>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <section class="bg-white rounded-lg shadow-md p-6 lg:col-span-3">
+                <h2 class="text-2xl font-semibold mb-4 text-center" style="color: var(--color-dark);">Technology Stack Architecture</h2>
+                <p class="text-center mb-6 max-w-3xl mx-auto">The technology stack is selected to strictly adhere to the five core principles, prioritizing open-source, cross-platform compatibility, and resource efficiency. Click each component for its strategic justification.</p>
+                
+                <div class="space-y-4 max-w-4xl mx-auto">
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="tech-1">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">🚀</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Backend: Python 3.11+ & FastAPI</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">High-performance asynchronous API for orchestration.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="tech-1" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p><strong>Technology:</strong> The backend will be built using Python 3.11+ and the FastAPI (ASGI) framework, served by Uvicorn.<sup>1</sup></p>
+                                <p><strong>Strategic Justification:</strong> FastAPI is the "smart choice" for modern, high-performance backend development in 2025.<sup>3</sup> Its adoption has seen significant increases due to its capability to process thousands of requests per second.<sup>3</sup> Its native asynchronous support (async/await) is ideal for the I/O-bound nature of a RAG application, which needs to manage simultaneous database queries and LLM API calls.<sup>4</sup> Furthermore, its automatic generation of OpenAPI (Swagger) documentation and native Pydantic integration <sup>4</sup> accelerates development and ensures that configuration management (Axiom 3) is type-safe and robust.<sup>1</sup> This choice aligns with the industry's "API-first" development movement.<sup>5</sup></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="tech-2">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">🖥️</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Frontend: React, Next.js, Tailwind & shadcn/ui</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">Modern, responsive, and themeable dashboard interface.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="tech-2" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p><strong>Technology:</strong> The frontend will be a modern, dashboard-style interface built with React (TypeScript) and the Next.js framework.<sup>1</sup> Styling will be managed by Tailwind CSS, with component structures provided by shadcn/ui.<sup>1</sup></p>
+                                <p><strong>Strategic Justification:</strong> This stack provides a highly responsive and developer-friendly experience.<sup>1</sup> React Query (TanStack) will be leveraged for all server-state management and data fetching.<sup>1</sup> The selection of shadcn/ui is deliberate: it is not a traditional component library but a collection of "copy-paste-able" components that are added directly to the project's codebase.<sup>6</sup> This aligns with a "no black box" philosophy and gives the team full ownership. Critically, its entire theming system is built on CSS custom properties <sup>7</sup>, which provides a direct, modern implementation path for the theming principles outlined in the foundational UI guide.<sup>1</sup></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="tech-3">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">🧠</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Local LLM Runtimes: Ollama & LM Studio</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">Privacy-first, local-only model provider abstraction.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="tech-3" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p><strong>Technology:</strong> The system will only interface with local, self-hosted LLM runtimes, accessed via a LLMProvider abstraction. The primary supported providers are Ollama and LM Studio.<sup>1</sup></p>
+                                <p><strong>Strategic Justification:</strong> Ollama has emerged as a foundational tool in the local AI ecosystem, bridging the gap between cutting-edge open-source models and the broader developer community.<sup>9</sup> Its developer-oriented, CLI-based, and privacy-first design <sup>10</sup> makes it the perfect match for Axiom 1 (Local-First). Its widespread adoption is heavily concentrated around 7-8 billion parameter models <sup>9</sup>, which aligns perfectly with the hardware constraints (16 GB RAM) of this blueprint, as confirmed by independent best practices.<sup>2</sup></p>
+                                <p><strong>Security Mitigation:</strong> The selection of a "local-only" architecture is not merely a privacy feature; it is a critical security control. Deep-web research from 2025 identifies a significant and growing vulnerability of publicly exposed, unsecured Ollama servers, numbering over 1,100 instances.<sup>11</sup> These exposed endpoints are vulnerable to unauthorized API access, model extraction attacks, and content abuse.<sup>11</sup> This blueprint's "localhost-only" network security policy <sup>1</sup> and its design, which assumes Ollama is a local process, directly mitigates this identified real-world threat by design.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="tech-4">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">⚙️</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Background Task System: Celery (Mandatory)</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">Persistent, reliable task queue for robust ingestion.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="tech-4" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p><strong>Technology:</strong> Celery is a mandatory, non-optional core component of this architecture.<sup>1</sup></p>
+                                <p><strong>Strategic Justification:</strong> To ensure a responsive API and robust ingestion, all CPU-intensive, I/O-bound, and long-running tasks—such as file parsing, OCR, embedding generation, and large-scale deletions—must be isolated from the synchronous web request-response cycle.<sup>1</sup> Celery provides the persistent, reliable task queue and worker system necessary to implement this "Task Isolation" principle.<sup>1</sup> This is the only viable path to creating a "task-safe ingestion pipeline".<sup>1</sup></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="tech-5">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">🗄️</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Local Task Broker: SQLite or Filesystem</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">Zero-dependency broker prioritizing portability.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="tech-5" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p><strong>Technology:</strong> The Celery broker (message transport) and result backend will not be the production-standard Redis or RabbitMQ. Instead, the system will utilize Celery's experimental support for either the sqlalchemy (SQLite-backed) or filesystem broker.<sup>1</sup></p>
+                                <p><strong>Strategic Justification:</strong> This is a conscious architectural trade-off that prioritizes Axiom 2 (Portability) over standard production-scale best practices. A typical broker would require an external server, violating the "trivially portable" and "folder-contained" goal. Research confirms that Celery experimentally supports SQLite via the sqlalchemy transport <sup>12</sup> and a filesystem transport.<sup>15</sup> While not intended for multi-node, high-throughput production <sup>13</sup>, these local brokers are perfectly viable for the single-node, single-user, local development context of this system, ensuring all task queue state remains within the /data/ project folder.<sup>1</sup></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="tech-6">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">💾</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Data Layer: SQLite (Relational) & LanceDB (Vector)</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">Fully embedded, file-based, and serverless data stack.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="tech-6" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p><strong>Technology:</strong> The data layer is fully embedded and file-based, comprising SQLite for relational metadata <sup>1</sup> and LanceDB as the preferred embedded vector database.<sup>1</sup></p>
+                                <p><strong>Strategic Justification:</strong> This dual-database strategy is the cornerstone of the local-first, portable design. SQLite is serverless, file-based, and universally portable. LanceDB is its ideal vector counterpart, as it is also a serverless, file-based vector database that stores data in its own .lance format <sup>17</sup>, fulfilling the "embedded-first" requirement.<sup>18</sup> This combination allows the entire data stack to be treated as a set of files within the /data/ directory.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+            
+            <section class="bg-white rounded-lg shadow-md p-6 lg:col-span-3">
+                <h2 class="text-2xl font-semibold mb-4 text-center" style="color: var(--color-dark);">Data Architecture I: The Relational Core (SQLite)</h2>
+                <p class="text-center mb-6 max-w-3xl mx-auto">The primary relational store will be a single SQLite database file (<strong>data/sqlite/app.db</strong>) acting as the "source of truth" for all application metadata. All schema evolution must be managed via Alembic migration scripts.<sup>1</sup></p>
+                
+                <div class="space-y-4 max-w-4xl mx-auto">
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="db-1">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">🗂️</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Core Entity Tables</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">Key tables for documents, chunks, conversations, and jobs.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="db-1" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p>The database is structured around several key entities:</p>
+                                <ul class="list-disc list-inside pl-4 space-y-2">
+                                    <li><strong>documents:</strong> The top-level table for any ingested item. It tracks `source_path`, `mime_type`, `checksum`, and a `status` field ('uploaded', 'processing', 'ready', 'error') that acts as a state machine for the ingestion pipeline.<sup>1</sup></li>
+                                    <li><strong>chunks:</strong> The atomic units for RAG. Each row links to a `document_id` and stores its `chunk_index`, the raw `text`, and the `embedding_version` (e.g., 'v1_nomic') used to create its vector.<sup>1</sup></li>
+                                    <li><strong>conversations & messages:</strong> These tables store the complete chat history. The `messages` table is vital for auditing, logging `latency_ms`, `tokens_input`, `tokens_output`, and the `model_name` used.<sup>1</sup></li>
+                                    <li><strong>ingestion_jobs:</strong> Links the application to the background task system. It tracks a `document_id` to a `celery_task_id`, its current `stage` (e.g., 'parse', 'embed'), and progress.<sup>1</sup></li>
+                                    <li><strong>rag_runs:</strong> Provides a comprehensive audit log for every RAG query. For each `message_id`, it logs the `document_context` (JSON blob of chunks used), `embedding_version` queried, and `latency_ms`.<sup>1</sup></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="db-2">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">🔄</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Critical Metadata Table: embedding_collections</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">The 'switchboard' for safe, zero-downtime embedding model migration.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="db-2" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p>The linchpin of the entire RAG versioning and migration strategy is the `embedding_collections` table.<sup>1</sup></p>
+                                <ul class="list-disc list-inside pl-4 space-y-2">
+                                    <li><strong>Purpose:</strong> This table acts as a dynamic "switchboard." It maps a human-readable, symbolic `embedding_version` (e.g., 'v2_mxbai') to a concrete, physical `collection_name` (e.g., 'docs_v2_mxbai') in the vector store.</li>
+                                    <li><strong>Schema:</strong> Includes `embedding_version` (TEXT, UNIQUE), `model_name`, `collection_name`, `dimensions`, and a boolean `is_active` flag (INTEGER 0/1).<sup>1</sup></li>
+                                    <li><strong>Function:</strong> This table makes safe, zero-downtime embedding model migration possible. The RAG service queries this table to find the one row where `is_active = 1` and uses that `collection_name` for its vector search. A migration is just an atomic transaction that flips the `is_active` flag from the old row to the new row, preventing the mixing of embedding spaces.<sup>1</sup></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="db-3">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">📋</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Consolidated SQLite Schema (Key Tables)</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">A summary of the key data-bearing entities that form the relational core.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="db-3" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p>The following table summarizes the key data-bearing entities that form the relational core of the application.</p>
+                                <div class="flex flex-col md:flex-row items-stretch justify-center gap-4 mt-4">
+                    
+                                    <div class="erd-table flex-1">
+                                        <div class="erd-header">documents</div>
+                                        <div class="erd-field"><span>PK</span> id</div>
+                                        <div class="erd-field">source_path</div>
+                                        <div class="erd-field">checksum</div>
+                                        <div class="erd-field">status</div>
+                                    </div>
+                                    
+                                    <div class="erd-table flex-1">
+                                        <div class="erd-header">chunks</div>
+                                        <div class="erd-field"><span>PK</span> id</div>
+                                        <div class="erd-field"><span>FK</span> document_id</div>
+                                        <div class="erd-field">text_content</div>
+                                        <div class="erd-field">embedding_version</div>
+                                    </div>
+
+                                    <div class="erd-table flex-1">
+                                        <div class="erd-header">messages</div>
+                                        <div class="erd-field"><span>PK</span> id</div>
+                                        <div class="erd-field"><span>FK</span> conversation_id</div>
+                                        <div class="erd-field">model_name</div>
+                                        <div class="erd-field">latency_ms</div>
+                                    </div>
+                                    
+                                    <div class="erd-table flex-1">
+                                        <div class="erd-header">embedding_collections</div>
+                                        <div class="erd-field"><span>PK</span> embedding_version</div>
+                                        <div class="erd-field">collection_name</div>
+                                        <div class="erd-field">model_name</div>
+                                        <div class="erd-field">is_active (0/1)</div>
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+            
+            <section class="bg-white rounded-lg shadow-md p-6 lg:col-span-3">
+                <h2 class="text-2xl font-semibold mb-4 text-center" style="color: var(--color-dark);">Data Architecture II: The Vector Store (LanceDB & Chroma)</h2>
+                <p class="text-center mb-6 max-w-3xl mx-auto">This section defines the vector storage layer, which is abstracted to ensure modularity and portability, strictly adhering to the "embedded-first" principle.</p>
+                
+                <div class="space-y-4 max-w-4xl mx-auto">
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="vector-1">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">💡</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">The VectorStore Abstraction Interface</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">A standardized interface to decouple the app from any specific vector DB.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="vector-1" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p>To maintain modularity (Axiom 4), the system will not code directly against any specific vector database. Instead, a `VectorDBService` will implement a standardized `VectorStore` interface, defined by the blueprint. This interface provides the following methods:</p>
+                                <ul class="list-disc list-inside pl-4 space-y-2 font-mono">
+                                    <li><strong>upsert(chunks: List, collection_name: str):</strong> To add or update vector embeddings and their metadata.</li>
+                                    <li><strong>query(embedding: List[float], top_k: int, collection_name: str, filters: dict) -> List:</strong> To perform a similarity search.</li>
+                                    <li><strong>delete_by_document(document_id: str, collection_name: str):</strong> To remove all vectors associated with a specific document.</li>
+                                    <li><strong>create_collection(collection_name: str, dimensions: int):</strong> To provision a new, empty collection during an embedding migration.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="vector-2">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">⚖️</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Comparative Analysis: LanceDB vs. Chroma</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">LanceDB is preferred for its truly serverless, file-based architecture.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="vector-2" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p>The architecture specifies two open-source, "embedded-first" options: LanceDB and Chroma.</p>
+                                <ul class="list-disc list-inside pl-4 space-y-2">
+                                    <li><strong>Chroma:</strong> A highly popular, lightweight, and open-source vector database optimized for rapid AI workflows. It features a simple, developer-friendly API and its embedded-first architecture simplifies local integration.<sup>16</sup></li>
+                                    <li><strong>LanceDB (Preferred):</strong> An open-source, embedded-first database with a strong focus on high performance and simplicity. It is noted for its extremely fast query capabilities (reportedly 100x faster than Parquet) and has been adopted by large-scale systems like Midjourney.<sup>17</sup></li>
+                                </ul>
+                                <p><strong>Strategic Justification:</strong> LanceDB's architecture aligns more perfectly with the system's core axioms. The decisive factor is that <strong>LanceDB is serverless</strong>.<sup>17</sup> It stores its data in a proprietary, file-based `.lance` format <sup>17</sup>, with data residing directly under `data/vectordb/lancedb/`.<sup>1</sup> Chroma's common deployment, by contrast, often involves running a separate server process (e.g., in Docker), which adds a "moving part" and complicates the "trivially portable" goal. LanceDB, by being purely file-based, perfectly satisfies Axiom 2. A user can zip the entire project folder, move it to a new machine, and the `.lance` vector files will be instantly available with zero setup. For this reason, <strong>LanceDB is the preferred backend.</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="vector-3">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">🏷️</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Vector Schema & Metadata</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">Attaching rich metadata to each vector is critical for filtering RAG.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="vector-3" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p>The vector store schema is implicitly defined by the metadata dictionary attached to each vector. This metadata is the most critical schema for RAG, as it allows for precise, pre-retrieval filtering.</p>
+                                <p>Each vector's metadata dictionary must include:</p>
+                                <ul class="list-disc list-inside pl-4 space-y-2">
+                                    <li><strong>Critical Links:</strong>
+                                        <ul class="list-inside list-['-_'] pl-4">
+                                            <li>`document_id`: The foreign key to the `documents` table.</li>
+                                            <li>`project_id`: The foreign key to the `projects` table.</li>
+                                            <li>`chunk_index`: The 0-based index of this chunk within the document.</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>Source File Info:</strong>
+                                        <ul class="list-inside list-['-_'] pl-4">
+                                            <li>`file_path`: The original path of the source document.</li>
+                                            <li>`file_name`: The name of the source document.</li>
+                                            <li>`file_extension`: (e.g., ".pdf", ".md").</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>Content Type (for advanced filtering):</strong>
+                                        <ul class="list-inside list-['-_'] pl-4">
+                                            <li>`content_type`: (e.g., "text", "table", "title", "code").</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+            
+            <section class="bg-white rounded-lg shadow-md p-6 lg:col-span-3">
+                <h2 class="text-2xl font-semibold mb-4 text-center" style="color: var(--color-dark);">Core Process I: The Asynchronous Ingestion & Task Pipeline (Celery)</h2>
+                <p class="text-center mb-6 max-w-3xl mx-auto">This section details the implementation of the mandatory background task system, which is central to the architecture's "Task Isolation" principle.<sup>1</sup></p>
+                
+                <div class="space-y-4 max-w-4xl mx-auto">
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="celery-1">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">⚙️</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Celery Application Design & Local Broker</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">Configuring Celery for "Folder-Contained Data" (Axiom 2).</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="celery-1" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p>The Celery application (`backend.app.celery_app`) will be configured to adhere to Axiom 2 (Folder-Contained Data). This is achieved by specifying local-only brokers and backends in the Celery configuration.<sup>1</sup></p>
+                                <p>Example `celery_app.py` Configuration:</p>
+<pre><code>
+from celery import Celery
+from pathlib import Path
+
+# Define data directories relative to the project root
+BASE_DIR = Path(__file__).resolve().parents[2]
+DATA_DIR = BASE_DIR / "data"
+CELERY_DIR = DATA_DIR / "celery"
+CELERY_DIR.mkdir(parents=True, exist_ok=True)
+
+# 1. Use Filesystem broker (stores messages as files)
+broker_url = f"filesystem://{CELERY_DIR.as_posix()}/queue"
+
+# 2. Use SQLite result backend (stores task results in a db file)
+result_backend = f"db+sqlite:///{(DATA_DIR / 'sqlite' / 'celery_result.db').as_posix()}"
+
+celery_app = Celery(
+    "rag_workspace",
+    broker=broker_url,
+    backend=result_backend,
+    include=["backend.app.modules.ingestion.tasks"]
+)
+
+celery_app.conf.update(
+    task_serializer="json",
+    accept_content=["json"],
+    result_serializer="json",
+    task_track_started=True,
+)
+</code></pre>
+                                <p class="mt-3">This configuration ensures that all task messages (`/data/celery/queue/`) and task results (`/data/sqlite/celery_result.db`) are stored neatly within the project's `/data/` folder, making the entire task system portable.<sup>1</sup></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="celery-2">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">📥</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">End-to-End Ingestion Flow</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">The full pipeline from UI upload to "ready" state in the DB.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="celery-2" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p>The `ingest_document` task orchestrates the full pipeline, from file upload to a "ready" state, based on the flows defined in the blueprints.<sup>1</sup></p>
+                                <ol class="list-decimal list-inside pl-4 space-y-2">
+                                    <li><strong>UI (File Upload):</strong> The user uploads a file via the Next.js frontend. A POST request is made to `/ingestion/upload`.</li>
+                                    <li><strong>FastAPI (Enqueuing):</strong> The API handler:
+                                        <ul class="list-disc list-inside pl-4">
+                                            <li>Saves the raw file to `data/uploads/`.</li>
+                                            <li>Creates a row in the `documents` table with `status='uploaded'`.</li>
+                                            <li>Creates a row in the `ingestion_jobs` table with `stage='queued'`.</li>
+                                            <li>Enqueues the Celery task: `ingest_document.delay(document_id=new_doc.id)`.<sup>1</sup></li>
+                                            <li>Immediately returns the `job_id` to the UI.</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>UI (Polling):</strong> The UI begins polling the `GET /ingestion/jobs/{job_id}` endpoint to receive status updates.</li>
+                                    <li><strong>Celery Worker (`ingest_document` task):</strong>
+                                        <ul class="list-disc list-inside pl-4">
+                                            <li>The worker picks up the task.</li>
+                                            <li><strong>Update State:</strong> Sets `documents.status = 'processing'` and `ingestion_jobs.stage = 'running'`.</li>
+                                            <li><strong>Parse:</strong> Extracts raw text from the file (e.g., PDF, .txt).</li>
+                                            <li><strong>OCR (If needed):</strong> If the document is an image or scanned PDF, it routes the content through the OCR service.<sup>1</sup></li>
+                                            <li><strong>Chunk:</strong> The raw text is segmented into chunks based on the `chunk_size` in the `embeddings.json` profile.</li>
+                                            <li><strong>Embed:</strong>
+                                                <ul class="list-inside list-['-_'] pl-4">
+                                                    <li>The task fetches the active `embedding_version` and `model_name` from the ConfigService.</li>
+                                                    <li>It calls `LLMService.embed()` to generate vector embeddings for all new chunks.<sup>1</sup></li>
+                                                </ul>
+                                            </li>
+                                            <li><strong>Persist:</strong>
+                                                 <ul class="list-inside list-['-_'] pl-4">
+                                                    <li>Saves the new `chunks` rows to the SQLite database.</li>
+                                                    <li>Calls `VectorStore.upsert()` to add the new vectors and metadata to the active LanceDB collection.<sup>1</sup></li>
+                                                </ul>
+                                            </li>
+                                            <li><strong>Complete:</strong> Sets `documents.status = 'ready'` and `ingestion_jobs.stage = 'completed'`, `progress = 1.0`.</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>On Error:</strong> If any step fails, the task's `except` block catches the error, sets `documents.status = 'error'`, and logs the exception message to the `ingestion_jobs` table for the UI to display.<sup>1</sup></li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="celery-3">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">🗑️</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Task Deep Dive: delete_document</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">Ensuring data consistency with the "Outbox Pattern".</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="celery-3" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p>A core challenge in this architecture is ensuring data consistency across two independent databases (SQLite and LanceDB) during a deletion. A simple API-level deletion is high-risk: if the API deletes from SQLite and then crashes before deleting from LanceDB, "orphan" vectors are left behind.</p>
+                                <p>The solution is the "Task-Driven Consistency" or "Outbox Pattern" defined in the blueprint.<sup>1</sup> Deletion is an asynchronous, task-based operation.</p>
+                                <ol class="list-decimal list-inside pl-4 space-y-2">
+                                    <li><strong>API Request:</strong> The UI sends a `DELETE /documents/{id}` request.</li>
+                                    <li><strong>API Action (Marking):</strong> The API handler does not delete any data. Instead, it performs a "soft delete" by setting the `documents.status = 'pending_deletion'` and records a `deleted_at` timestamp.<sup>1</sup></li>
+                                    <li><strong>API Action (Enqueuing):</strong> The handler enqueues a new Celery task: `delete_document.delay(document_id)`.</li>
+                                    <li><strong>Celery Worker (`delete_document` task):</strong> The worker executes the deletion logic safely and idempotently.
+                                        <ul class="list-disc list-inside pl-4">
+                                            <li>Fetches all chunks associated with the `document_id`.</li>
+                                            <li>Calls `VectorStore.delete_by_document()` to remove the vectors from LanceDB first.<sup>1</sup></li>
+                                            <li>Only after the vector deletion is confirmed, the task performs a hard delete in SQLite, removing the rows from `chunk_metadata`, `chunks`, `ocr_text`, and finally the `documents` table itself.<sup>1</sup></li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>Failure Handling:</strong> If the worker task fails, the document's status remains `'pending_deletion'`, clearly visible in the Admin UI, where the operation can be retried.<sup>1</sup></li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="celery-4">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">🗺️</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Task Deep Dive: migrate_embeddings</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">The zero-downtime, re-indexing pipeline for model changes.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="celery-4" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p>This is the most complex task, triggered when an admin changes the embedding model, a "hard change" that requires a full re-index of all content.<sup>1</sup></p>
+                                <ol class="list-decimal list-inside pl-4 space-y-2">
+                                    <li><strong>Trigger:</strong> An admin edits the `embeddings.json` profile in the UI, changing the `model_name`.</li>
+                                    <li><strong>FastAPI (Staging):</strong>
+                                        <ul class="list-disc list-inside pl-4">
+                                            <li>The backend detects this "hard change."</li>
+                                            <li>It calculates a new `embedding_version` (e.g., 'v2_mxbai').</li>
+                                            <li>It inserts a new row into the `embedding_collections` table (e.g., `model_name='mxbai-embed-large'`, `collection_name='docs_v2_mxbai'`) but critically sets `is_active=0`.<sup>1</sup></li>
+                                            <li>The UI displays a clear warning: "This requires a full re-index. This may take a long time."</li>
+                                            <li>On user confirmation, the API enqueues the migration task: `migrate_embeddings.delay(from_version='v1_nomic', to_version='v2_mxbai')`.</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>Celery Worker (`migrate_embeddings` task):</strong>
+                                        <ul class="list-disc list-inside pl-4">
+                                            <li>This is a very long-running, iterating task.</li>
+                                            <li>It iterates through every document and chunk in the SQLite database.<sup>1</sup></li>
+                                            <li>For each chunk's text, it calls `LLMService.embed()` using the new model (specified by `to_version`).</li>
+                                            <li>It calls `VectorStore.upsert()` to write the new embeddings into the new collection (e.g., 'docs_v2_mxbai').</li>
+                                            <li>Progress is tracked and visible in the Admin UI.</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>Celery Worker (Completion):</strong>
+                                        <ul class="list-disc list-inside pl-4">
+                                            <li>After the entire corpus has been re-indexed, the very last step of the task is to execute an atomic database transaction on the `embedding_collections` table:</li>
+                                            <li>`UPDATE embedding_collections SET is_active = 0 WHERE embedding_version = 'v1_nomic';`</li>
+                                            <li>`UPDATE embedding_collections SET is_active = 1 WHERE embedding_version = 'v2_mxbai';`</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>Result:</strong> This process ensures zero downtime. The RAG service continues to query the old, active collection ('v1_nomic') while the new collection is built in the background. The switch-over to the new, superior embeddings is atomic and instantaneous from the user's perspective.<sup>1</sup></li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+            
+            <section class="bg-white rounded-lg shadow-md p-6 lg:col-span-3">
+                <h2 class="text-2xl font-semibold mb-4 text-center" style="color: var(--color-dark);">Core Process II: The RAG & Retrieval Loop (FastAPI)</h2>
+                <p class="text-center mb-6 max-w-3xl mx-auto">This section details the "brains" of the application: the synchronous, real-time process that generates answers. It is orchestrated by the `RAGService` and its dependencies.<sup>1</sup></p>
+                
+                <div class="space-y-4 max-w-4xl mx-auto">
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="rag-1">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">💡</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">The LLMProvider Abstraction</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">A protocol-based interface for supporting multiple local LLM runtimes.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="rag-1" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p>To support multiple local LLM runtimes (Ollama, LM Studio)<sup>1</sup>, the system uses an abstraction layer. The `LLMService` acts as a facade, choosing a specific provider based on the `llm.json` profile.<sup>1</sup> The core of this abstraction is the `LLMProvider` protocol (interface):</p>
+<pre><code>
+from typing import List, Dict, Protocol
+from pydantic import BaseModel
+
+class LLMProfileConfig(BaseModel): ...
+class EmbeddingsConfig(BaseModel): ...
+class LLMChatResponse(BaseModel): ...
+
+class LLMProvider(Protocol):
+    """Defines the contract for an LLM runtime provider."""
+
+    def chat(self, messages: List,
+             profile_config: LLMProfileConfig) -> LLMChatResponse:
+        """Generates a chat completion."""
+        ...
+
+    def embed(self, texts: List[str],
+              embedding_config: EmbeddingsConfig) -> List[List[float]]:
+        """Generates vector embeddings for a list of texts."""
+        ...
+</code></pre>
+                                <p class="mt-3">A concrete implementation, `OllamaProvider`, will make `httpx` calls to the local Ollama server (e.g., `http://127.0.0.1:11434`) to fulfill this contract.<sup>1</sup></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="rag-2">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">➡️</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Detailed Flow: RAGService.answer()</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">The 8-step synchronous process to generate a RAG response.</p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="rag-2" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p>The `RAGService` is the central orchestrator that wires all components together.<sup>1</sup> The key method, `RAGService.answer()`, follows this precise, step-by-step flow:<sup>1</sup></p>
+                                <ol class="list-decimal list-inside pl-4 space-y-2">
+                                    <li><strong>Step 1: Persist User Message</strong><br>A new `Message` row is created in SQLite with `role='user'` and linked to the `conversation_id`.<sup>1</sup></li>
+                                    <li><strong>Step 2: Retrieve Context</strong><br>Calls `RetrievalService.retrieve()`, which fetches the active collection from `embedding_collections`, vectorizes the user query, and calls `VectorStore.query()` to get the `top_k` chunks from LanceDB.</li>
+                                    <li><strong>Step 3: Build Prompt Context</strong><br>A private `_build_context(chunks)` function formats the retrieved chunks into a string with citations (e.g., `[Doc 1, Chunk 5] ...text...`).<sup>1</sup></li>
+                                    <li><strong>Step 4: Construct Final Prompt</strong><br>The service constructs a list of messages for the LLM, inserting the context from Step 3.</li>
+<pre><code>
+[
+    {"role": "system", "content": "You are a helpful assistant..."},
+    {"role": "system", "content": "Context:\n[Doc 1, Chunk 5]..."},
+    {"role": "user", "content": "What is the RAGService?"}
+]
+</code></pre>
+                                    <li><strong>Step 5: Call LLM</strong><br>The constructed messages are passed to `LLMService.chat()`, which routes the request to the active provider (Ollama) and returns an `LLMChatResponse`.<sup>1</sup></li>
+                                    <li><strong>Step 6: Persist Assistant Message</strong><br>A new `Message` row is created with `role='assistant'` and the LLM's text. Performance metrics (`latency_ms`, `tokens_input`, etc.) and the source chunks (`meta_json`) are saved to this row.<sup>1</sup></li>
+                                    <li><strong>Step 7: Log Audit Trail</strong><br>A new row is created in the `rag_runs` table, linking the assistant's `message_id` to the `embedding_version` queried and the `document_context` used, providing a full audit log.<sup>1</sup></li>
+                                    <li><strong>Step 8: Return Response</strong><br>The final `assistant_message` and `sources` are returned to the FastAPI endpoint and sent to the UI.<sup>1</sup></li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+            
+            <section class="bg-white rounded-lg shadow-md p-6 lg:col-span-3">
+                <h2 class="text-2xl font-semibold mb-4 text-center" style="color: var(--color-dark);">Advanced Retrieval Strategy: Hybrid Search (FTS5 + Vector)</h2>
+                <p class="text-center mb-6 max-w-3xl mx-auto">Simple vector search is good at matching "meaning" but bad at matching exact keywords (e.g., "FY25-Q3-Report").<sup>19</sup> Hybrid Search solves this by combining keyword-matching FTS5 (Full-Text Search) with semantic vector search.<sup>1</sup></p>
+                
+                <div class="space-y-4 max-w-4xl mx-auto">
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="hybrid-1">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">🚦</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Pattern 1: FTS5 Candidate Selection (Two-Stage)</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">A high-performance, two-stage approach that uses FTS5 as a fast filter.<sup>21</sup></p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="hybrid-1" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <ol class="list-decimal list-inside pl-4 space-y-2">
+                                    <li><strong>Lexical Pass (Filter):</strong> The user's query ("What is Project_Phoenix_v2?") is first sent to the SQLite FTS5 index: `SELECT id FROM chunks_fts WHERE chunks_fts MATCH 'Project_Phoenix_v2' LIMIT 50`.</li>
+                                    <li><strong>Candidate Set:</strong> This query instantly returns a small, highly relevant set of (e.g., 50) candidate chunk IDs that contain the exact keywords.</li>
+                                    <li><strong>Vector Pass (Re-Rank):</strong> Instead of searching all 1,000,000+ vectors in LanceDB, the `RetrievalService` fetches only the 50 candidate vectors. It then performs the vector similarity search only on this tiny, pre-filtered subset.</li>
+                                    <li><strong>Result:</strong> This approach is extremely fast, as it reduces the vector search space from O(N) to O(k), while ensuring that keyword-perfect matches are always included in the candidate set.<sup>21</sup></li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-lg shadow-inner border border-gray-200">
+                        <div class="collapsible-toggle flex justify-between items-center p-4 cursor-pointer" data-target="hybrid-2">
+                            <div class="flex items-center space-x-4">
+                                <div class="text-4xl">⚖️</div>
+                                <div>
+                                    <h3 class="text-xl font-semibold" style="color: var(--color-secondary);">Pattern 2: Reciprocal Rank Fusion (RRF) (Parallel)</h3>
+                                    <p class="text-sm text-gray-700 hidden sm:block">The "gold standard" that runs both searches in parallel and merges results.<sup>19</sup></p>
+                                </div>
+                            </div>
+                            <div class="icon-toggle" style="color: var(--color-primary);">+</div>
+                        </div>
+                        <div id="hybrid-2" class="collapsible-content px-4 pb-4">
+                            <div class="pt-4 border-t border-gray-200 ml-14 space-y-3 text-sm text-gray-800">
+                                <p>This is the target implementation for the system's `RetrievalService`, which runs both search methods in parallel and merges the results.<sup>19</sup></p>
+                                <ol class="list-decimal list-inside pl-4 space-y-2">
+                                    <li><strong>Parallel Search:</strong> The `RetrievalService` executes two queries simultaneously:
+                                        <ul class="list-disc list-inside pl-4">
+                                            <li><strong>Vector Pass:</strong> `VectorStore.query()` is called, returning a ranked list of semantic results: `V = [chunk_A, chunk_B, chunk_C]`.</li>
+                                            <li><strong>Lexical Pass:</strong> The FTS5 index is queried, returning a ranked list of keyword results (ranked by BM25): `F = [chunk_B, chunk_D, chunk_A]`.</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>RRF Algorithm:</strong> The two separate ranked lists are fed into the Reciprocal Rank Fusion (RRF) algorithm. RRF provides a simple, score-agnostic way to merge lists.<sup>22</sup> The final score for each document is $SUM(1 / (k + rank))$, where `k` is a constant (e.g., 60) and `rank` is its position in each list.</li>
+                                    <li><strong>Result:</strong> RRF effectively promotes documents that appear high in *either* list, perfectly balancing keyword precision with semantic relevance.<sup>19</sup></li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <section class="bg-white rounded-lg shadow-md p-6 lg:col-span-3">
+                <h2 class="text-2xl font-semibold mb-6 text-center" style="color: var(--color-dark);">Core Data Model: The Knowledge Schema</h2>
+                <p class="text-center mb-6 max-w-3xl mx-auto">This normalized schema (inspired by the UMI framework) organizes knowledge from high-level projects down to individual, embeddable chunks, enabling precise RAG.</p>
+                <div class="flex flex-col md:flex-row items-stretch justify-center gap-4">
+                    
+                    <div class="erd-table flex-1">
+                        <div class="erd-header">PROJECTS</div>
+                        <div class="erd-field"><span>PK</span> id</div>
+                        <div class="erd-field">name</div>
+                        <div class="erd-field">description</div>
+                        <div class="erd-field">root_path</div>
+                    </div>
+                    
+                    <div class="erd-connector"></div>
+                    <div class="flow-arrow w-full flex md:hidden"></div>
+                    
+                    <div class="erd-table flex-1">
+                        <div class="erd-header">DOCUMENTS</div>
+                        <div class="erd-field"><span>PK</span> id</div>
+                        <div class="erd-field"><span>FK</span> project_id</div>
+                        <div class="erd-field"><span>UK</span> file_path</div>
+                        <div class="erd-field">file_name</div>
+                        <div class="erd-field">status</div>
+                    </div>
+                    
+                    <div class="erd-connector"></div>
+                    <div class="flow-arrow w-full flex md:hidden"></div>
+                    
+                    <div class="erd-table flex-1">
+                        <div class="erd-header">DOCUMENT_CHUNKS</div>
+                        <div class="erd-field"><span>PK</span> id</div>
+                        <div class="erd-field"><span>FK</span> document_id</div>
+                        <div class="erd-field">chunk_index</div>
+                        <div class="erd-field">text_content</div>
+                        <div class="erd-field"><span>UK</span> embedding_id</div>
+                    </div>
+                    
+                </div>
+            </section>
+
+            <section class="bg-white rounded-lg shadow-md p-6 lg:col-span-3">
+                <h2 class="text-2xl font-semibold mb-6 text-center" style="color: var(--color-dark);">Feature: Modular Plugin System</h2>
+                <p class="text-center mb-6 max-w-3xl mx-auto">Extensibility is achieved via a secure plugin architecture. The Core System loads plugins, isolates them in a sandbox, and allows them to register hooks and listen to events.</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+                    <div class="flex flex-col gap-4">
+                        <div class="flow-box">
+                            <h3>1. Plugin Discovery</h3>
+                            <p>The <strong>Plugin Loader (F7)</strong> scans for plugin folders, each containing a <strong>manifest.json (F1)</strong>.</p>
+                        </div>
+                        <div class="flow-box">
+                            <h3>2. Secure Sandboxing</h3>
+                            <p>The <strong>Security Sandbox (F6)</strong> loads the plugin's code in an isolated environment to protect the core system.</p>
+                        </div>
+                    </div>
+
+                    <div class="flow-arrow w-full flex md:hidden"></div>
+                    <div class="flow-arrow-right h-full hidden md:flex"></div>
+                    
+                    <div class="flow-box">
+                        <h3>3. Registration & Communication</h3>
+                        <p>Inside the sandbox, the plugin's code registers its capabilities with the <strong>Hook Service (F3)</strong> (e.g., "add new menu item") and subscribes to system-wide messages via the <strong>Event Bus (F4)</strong> (e.g., "document finished processing").</p>
+                    </div>
+                    
+                    <div class="flow-arrow w-full flex md:hidden"></div>
+                    <div class="flow-arrow-right h-full hidden md:flex"></div>
+                    
+                    <div class="flow-box">
+                        <h3>4. Execution</h3>
+                        <p>When a hook is triggered or an event is fired, the Core System notifies the sandbox, which executes the relevant plugin code (e.g., <strong>backend/main.py</strong> or <strong>frontend/index.js</strong>).</p>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="bg-white rounded-lg shadow-md p-6 lg:col-span-2">
+                <h2 class="text-2xl font-semibold mb-4" style="color: var(--color-dark);">Feature: Profile-Driven Configuration</h2>
+                <p class="mb-6">Instead of hard-coding, "Profiles" define resource usage and AI behavior. This allows users to balance performance with their hardware constraints (e.g., a 16GB M2 Mac vs. a 64GB workstation).</p>
+                <div class="chart-container">
+                    <canvas id="profileChart"></canvas>
+                </div>
+                <p class="text-center text-sm mt-4">This chart shows notional resource allocation (RAM and VRAM) for different system profiles, allowing a "Light" profile to run on constrained hardware by using smaller models and less aggressive caching.</p>
+            </section>
+            
+            <section class="bg-white rounded-lg shadow-md p-6 lg:col-span-1">
+                <h2 class="text-2xl font-semibold mb-4" style="color: var(--color-dark);">Feature: Dynamic Theming</h2>
+                <p class="mb-6">The UI (from the Theming Guide) is built on a modular CSS architecture, allowing for instant light/dark mode switching controlled by a single `data-theme` attribute.</p>
+                <div class="chart-container">
+                    <canvas id="themeChart"></canvas>
+                </div>
+                <p class="text-center text-sm mt-4">The CSS is composed of base tokens (variables), structural layout rules, and a small set of theme-specific overrides for colors and backgrounds.</p>
+            </section>
+
+            <section class="bg-white rounded-lg shadow-md p-6 lg:col-span-3">
+                <h2 class="text-2xl font-semibold mb-6 text-center" style="color: var(--color-dark);">Core Workflow: RAG Pipeline</h2>
+                <p class="text-center mb-6 max-w-3xl mx-auto">The system's primary function is Retrieval-Augmented Generation (RAG). This multi-step process finds relevant information from local documents to provide accurate, context-aware answers.</p>
+                <div class="flex flex-col md:flex-row items-stretch justify-center gap-2">
+                    <div class="flow-box text-center flex-1"><h3>1. User Query</h3><p>User asks a question in the Next.js UI.</p></div>
+                    <div class="flow-arrow-right hidden md:flex"></div><div class="flow-arrow flex md:hidden"></div>
+                    <div class="flow-box text-center flex-1"><h3>2. Retrieve</h3><p>FastAPI embeds the query and finds relevant <strong>Document Chunks</strong> from the Vector DB.</p></div>
+                    <div class="flow-arrow-right hidden md:flex"></div><div class="flow-arrow flex md:hidden"></div>
+                    <div class="flow-box text-center flex-1"><h3>3. Augment</h3><p>The retrieved text chunks are combined with the original query into a new, context-rich prompt.</p></div>
+                    <div class="flow-arrow-right hidden md:flex"></div><div class="flow-arrow flex md:hidden"></div>
+                    <div class="flow-box text-center flex-1"><h3>4. Generate</h3><p>The augmented prompt is sent to the <strong>Local LLM (Ollama)</strong> for a high-quality response.</p></div>
+                    <div class="flow-arrow-right hidden md:flex"></div><div class="flow-arrow flex md:hidden"></div>
+                    <div class="flow-box text-center flex-1"><h3>5. Respond</h3><p>The generated answer is streamed back to the user's screen.</p></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="text-center p-6 mt-10 border-t border-gray-300">
+        <p class="text-sm text-gray-600">This infographic synthesizes concepts from the "GenAI DMS Blueprint," "UMI Framework," and "Dynamic Theming Guide" into a single, cohesive system architecture.</p>
+    </footer>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const chartColors = {
+                primary: 'rgba(0, 161, 228, 0.8)',
+                secondary: 'rgba(0, 119, 192, 0.8)',
+                dark: 'rgba(0, 80, 130, 0.8)',
+                light: 'rgba(242, 242, 242, 0.8)',
+                text: 'rgba(51, 51, 51, 0.8)'
+            };
+
+            const chartBorderColors = {
+                primary: 'rgba(0, 161, 228, 1)',
+                secondary: 'rgba(0, 119, 192, 1)',
+                dark: 'rgba(0, 80, 130, 1)',
+                light: 'rgba(242, 242, 242, 1)',
+                text: 'rgba(51, 51, 51, 1)'
+            };
+
+            const tooltipCallback = {
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            title: function(tooltipItems) {
+                                const item = tooltipItems[0];
+                                let label = item.chart.data.labels[item.dataIndex];
+                                if (Array.isArray(label)) {
+                                  return label.join(' ');
+                                } else {
+                                  return label;
+                                }
+                            }
+                        }
+                    },
+                    legend: {
+                        labels: {
+                            color: chartColors.text,
+                            font: {
+                                size: 12,
+                                family: 'Inter'
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        ticks: { 
+                            color: chartColors.text, 
+                            font: { family: 'Inter' }
+                        },
+                        grid: { color: chartColors.light }
+                    },
+                    x: {
+                        ticks: { 
+                            color: chartColors.text,
+                            font: { family: 'Inter' }
+                        },
+                        grid: { display: false }
+                    }
+                },
+                maintainAspectRatio: false,
+                responsive: true
+            };
+
+            if (document.getElementById('profileChart')) {
+                const ctxProfile = document.getElementById('profileChart').getContext('2d');
+                new Chart(ctxProfile, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Light (16GB)', 'Balanced (32GB)', ['Max Power', '(64GB+)']],
+                        datasets: [
+                            {
+                                label: 'System RAM (GB)',
+                                data: [8, 14, 28],
+                                backgroundColor: chartColors.primary,
+                                borderColor: chartBorderColors.primary,
+                                borderWidth: 1
+                            },
+                            {
+                                label: 'Model VRAM (GB)',
+                                data: [4, 8, 16],
+                                backgroundColor: chartColors.secondary,
+                                borderColor: chartBorderColors.secondary,
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: tooltipCallback
+                });
+            }
+
+            if (document.getElementById('themeChart')) {
+                const ctxTheme = document.getElementById('themeChart').getContext('2d');
+                new Chart(ctxTheme, {
+                    type: 'doughnut',
+                    data: {
+                        labels: [['Base Tokens', '(style_01.css)'], ['Layout Rules', '(style_02.css)'], ['Theme Overrides', '(style_03.css)']],
+                        datasets: [{
+                            label: 'CSS Architecture',
+                            data: [70, 20, 10],
+                            backgroundColor: [
+                                chartColors.primary,
+                                chartColors.secondary,
+                                chartColors.dark
+                            ],
+                            borderColor: [
+                                chartBorderColors.primary,
+                                chartBorderColors.secondary,
+                                chartBorderColors.dark
+                            ],
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        plugins: {
+                            tooltip: tooltipCallback.plugins.tooltip,
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: chartColors.text,
+                                    font: {
+                                        size: 12,
+                                        family: 'Inter'
+                                    },
+                                    boxWidth: 20,
+                                    padding: 20
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            document.querySelectorAll('.collapsible-toggle').forEach(toggle => {
+                toggle.addEventListener('click', () => {
+                    const targetId = toggle.getAttribute('data-target');
+                    const content = document.getElementById(targetId);
+                    
+                    toggle.classList.toggle('is-open');
+                    content.classList.toggle('is-open');
+                    
+                    const icon = toggle.querySelector('.icon-toggle');
+                    if (toggle.classList.contains('is-open')) {
+                        icon.textContent = '−';
+                        icon.style.transform = 'rotate(0deg)';
+                    } else {
+                        icon.textContent = '+';
+                        icon.style.transform = 'rotate(0deg)'; 
+                    }
+                });
+            });
+
+        });
+    </script>
+
+</body>
+</html>
